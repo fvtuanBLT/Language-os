@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { type Href, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -11,12 +11,16 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Mascot, type Mood } from '@/components/mascot';
+import { Summon } from '@/components/summon';
+import { SIZE } from '@/lib/sprites';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { unitById } from '@/lib/curriculum';
-import { isZh, langName } from '@/lib/languages';
+import { greeting, isZh, langName } from '@/lib/languages';
+import { playWav } from '@/lib/audio-io';
+import { speak } from '@/lib/gemini';
 import { extractWords, saveSession, saveWordsFromText } from '@/lib/lesson';
 import { hasCJK, type Line } from '@/lib/live-core';
 import { LiveSession, type Status } from '@/lib/live';
@@ -51,6 +55,7 @@ function KeepAwake() {
 
 export default function Talk() {
   const theme = useTheme();
+  const { width, height } = useWindowDimensions();
   const [storedMode, setMode] = useSetting('mode');
   const mode = modeOf(storedMode);
   const [target, setTarget] = useState(() => getSetting('target'));
@@ -59,7 +64,12 @@ export default function Talk() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [lines, setLines] = useState<Line[]>([]);
-  const [saved, setSaved] = useState<{ state: 'saving' | 'done' | 'failed'; n?: number; id?: number } | null>(null);
+  const [hello, setHello] = useState('');
+  const [saved, setSaved] = useState<{
+    state: 'saving' | 'done' | 'failed';
+    n?: number;
+    id?: number;
+  } | null>(null);
   const [autoSaved, setAutoSaved] = useState(0);
   const [lineSaves, setLineSaves] = useState<Record<number, LineSave>>({});
   const session = useRef<LiveSession | null>(null);
@@ -68,6 +78,9 @@ export default function Talk() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scroll = useRef<ScrollView>(null);
   const live = status !== 'idle' && status !== 'error';
+  const chatting = lines.length > 0;
+  // Welcome Luni: as big as fits a third of the screen height and the width.
+  const welcomeScale = Math.max(2, Math.min(6, Math.floor(Math.min(width - 48, height * 0.3) / (SIZE * 1.2))));
 
   // The language may have been changed in Settings; never mid-session.
   useFocusEffect(
@@ -145,6 +158,24 @@ export default function Talk() {
     }
   }
 
+  /** Capsule opened: Luni says hi in the learner's own language once the jingle ends. */
+  function greet() {
+    const native = getSetting('native');
+    const text = greeting(native, getSetting('name'));
+    // ponytail: one TTS call per app launch; cache the clip on disk if quota ever bites.
+    const clip = speak(
+      text,
+      `Native ${langName(native)} speaker. A cute, cheerful little creature excitedly greeting a friend.`,
+    ).catch(
+      (e) => console.warn('[greet]', e), // no key / offline: the text bubble still says hi
+    );
+    setTimeout(async () => {
+      const b64 = await clip;
+      setHello(text);
+      if (b64 && !session.current) void playWav(b64);
+    }, 1500); // after the summon jingle
+  }
+
   async function toggle() {
     if (session.current) {
       const s = session.current;
@@ -195,25 +226,31 @@ export default function Talk() {
     <Screen label={`Talk · ${MODES[mode].label}`} title={langName(target)} scroll={false}>
       {live && <KeepAwake />}
 
-      <View style={styles.modes}>
-        {(Object.keys(MODES) as Mode[]).map((m) => {
-          const on = m === mode;
-          return (
-            <Pressable
-              key={m}
-              disabled={live}
-              onPress={() => setMode(m)}
-              style={[
-                styles.chip,
-                { borderColor: on ? theme.text : theme.border, opacity: live && !on ? 0.4 : 1 },
-              ]}>
-              <ThemedText type="small" themeColor={on ? 'text' : 'textSecondary'}>
-                {MODES[m].label}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
-      </View>
+      {!chatting && (
+        <View style={[styles.modes, { backgroundColor: theme.backgroundElement }]}>
+          {(Object.keys(MODES) as Mode[]).map((m) => {
+            const on = m === mode;
+            return (
+              <Pressable
+                key={m}
+                disabled={live}
+                onPress={() => setMode(m)}
+                style={[
+                  styles.chip,
+                  on && {
+                    backgroundColor: theme.background,
+                    borderColor: theme.border,
+                  },
+                  { opacity: live && !on ? 0.4 : 1 },
+                ]}>
+                <ThemedText type="smallBold" themeColor={on ? 'accent' : 'textSecondary'}>
+                  {MODES[m].label}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
       {unit && (
         <View style={[styles.topic, { borderColor: theme.border }]}>
@@ -230,7 +267,22 @@ export default function Talk() {
         </View>
       )}
 
-      <Mascot mood={MOOD[status]} scale={lines.length ? 2 : 3} onPress={toggle} />
+      {/* Big on the welcome screen; once talking it shrinks so the whole transcript and every button stay visible. */}
+      <Summon size={SIZE * welcomeScale * 1.2} force={live || chatting} onOpen={greet}>
+        <Mascot mood={MOOD[status]} scale={chatting ? 2 : welcomeScale} onPress={toggle} />
+      </Summon>
+      {!!hello && !chatting && (
+        <View style={[styles.hello, { backgroundColor: theme.accentSoft }]}>
+          <ThemedText type="smallBold" themeColor="accent" style={styles.center}>
+            {hello}
+          </ThemedText>
+        </View>
+      )}
+      {!chatting && (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+          Luni · ftb_vo&apos;s Language Monster
+        </ThemedText>
+      )}
 
       <ScrollView
         ref={scroll}
@@ -238,7 +290,7 @@ export default function Talk() {
         contentContainerStyle={styles.transcriptContent}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {lines.length === 0 ? (
-          <ThemedText themeColor="textSecondary" style={styles.empty}>
+          <ThemedText themeColor="textSecondary" style={[styles.empty, styles.center]}>
             {modeHint(mode, target)}.{'\n'}Just speak naturally — mixing languages is fine.
           </ThemedText>
         ) : (
@@ -259,7 +311,9 @@ export default function Talk() {
         {saved && (
           <ThemedText
             type="small"
-            themeColor={saved.state === 'failed' ? 'danger' : saved.state === 'done' && autoSaved ? 'accent' : 'textSecondary'}
+            themeColor={
+              saved.state === 'failed' ? 'danger' : saved.state === 'done' && autoSaved ? 'accent' : 'textSecondary'
+            }
             style={styles.center}
             onPress={
               saved.state === 'failed'
@@ -303,9 +357,25 @@ function Utterance({ line, lang, save, onSave }: { line: Line; lang: string; sav
             : '✓ Already saved'
           : '+ Save';
   return (
-    <View style={[styles.line, !tutor && { borderLeftColor: theme.border, borderLeftWidth: 2 }]}>
+    <View
+      style={[
+        styles.line,
+        tutor
+          ? {
+              backgroundColor: theme.backgroundElement,
+              alignSelf: 'flex-start',
+              borderBottomLeftRadius: 6,
+            }
+          : {
+              backgroundColor: theme.accentSoft,
+              alignSelf: 'flex-end',
+              borderBottomRightRadius: 6,
+            },
+      ]}>
       <View style={styles.lineHead}>
-        <ThemedText type="label">{tutor ? 'Tutor' : 'You'}</ThemedText>
+        <ThemedText type="label" themeColor={tutor ? 'textSecondary' : 'accent'}>
+          {tutor ? 'Luni' : 'You'}
+        </ThemedText>
         {canSave && (
           <Pressable
             onPress={onSave}
@@ -321,9 +391,7 @@ function Utterance({ line, lang, save, onSave }: { line: Line; lang: string; sav
           </Pressable>
         )}
       </View>
-      <ThemedText themeColor={tutor ? 'text' : 'textSecondary'} style={tutor && styles.tutorText}>
-        {zh.text}
-      </ThemedText>
+      <ThemedText style={tutor && styles.tutorText}>{zh.text}</ThemedText>
       {!!zh.pinyin && (
         <ThemedText type="small" themeColor="accent">
           {zh.pinyin}
@@ -356,13 +424,15 @@ function Orb({ status, onPress }: { status: Status; onPress: () => void }) {
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={live ? 'Stop' : 'Start talking'}>
       <View style={styles.orbWrap}>
         <Animated.View style={[styles.ring, { borderColor: theme.accent }, ring]} />
-        <View style={[styles.orb, { backgroundColor: live ? theme.accent : theme.text }]}>
-          <View
-            style={[
-              live ? styles.stopGlyph : styles.dotGlyph,
-              { backgroundColor: theme.background },
-            ]}
-          />
+        <View
+          style={[
+            styles.orb,
+            {
+              backgroundColor: live ? theme.danger : theme.accent,
+              borderBottomColor: live ? theme.danger : theme.accentDeep,
+            },
+          ]}>
+          <View style={[live ? styles.stopGlyph : styles.dotGlyph, { backgroundColor: theme.onAccent }]} />
         </View>
       </View>
     </Pressable>
@@ -371,29 +441,74 @@ function Orb({ status, onPress }: { status: Status; onPress: () => void }) {
 
 const ORB = 76;
 const styles = StyleSheet.create({
-  modes: { flexDirection: 'row', gap: Spacing.two },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
+  modes: {
+    flexDirection: 'row',
+    borderRadius: Radius.pill,
+    padding: Spacing.one,
+    alignSelf: 'flex-start',
+  },
+  chip: {
+    borderWidth: 1,
+    borderColor: 'transparent',
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
   topic: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: Radius.card,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },
   topicText: { flex: 1 },
   transcript: { flex: 1 },
-  transcriptContent: { gap: Spacing.four, paddingVertical: Spacing.two },
+  transcriptContent: { gap: Spacing.three, paddingVertical: Spacing.two },
   empty: { lineHeight: 26 },
-  line: { gap: Spacing.half, paddingLeft: Spacing.three },
-  lineHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  line: {
+    gap: Spacing.one,
+    maxWidth: '88%',
+    borderRadius: Radius.card,
+    padding: Spacing.three,
+  },
+  lineHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
   tutorText: { fontSize: 18, lineHeight: 28 },
   dock: { alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
   center: { textAlign: 'center' },
-  orbWrap: { width: ORB + 28, height: ORB + 28, alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', width: ORB + 20, height: ORB + 20, borderRadius: 999, borderWidth: 1.5 },
-  orb: { width: ORB, height: ORB, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  dotGlyph: { width: 14, height: 14, borderRadius: 999 },
+  hello: {
+    alignSelf: 'center',
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.two,
+  },
+  orbWrap: {
+    width: ORB + 28,
+    height: ORB + 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ring: {
+    position: 'absolute',
+    width: ORB + 20,
+    height: ORB + 20,
+    borderRadius: 999,
+    borderWidth: 1.5,
+  },
+  orb: {
+    width: ORB,
+    height: ORB,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderBottomWidth: 5,
+  },
+  dotGlyph: { width: 18, height: 18, borderRadius: 999 },
   stopGlyph: { width: 18, height: 18, borderRadius: 4 },
 });

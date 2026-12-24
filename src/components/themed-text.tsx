@@ -34,16 +34,17 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 
 const styles = StyleSheet.create({
   display: {
-    fontFamily: Fonts.serif,
-    fontSize: 32,
-    lineHeight: 40,
-    fontWeight: 400,
+    fontFamily: Fonts.rounded,
+    fontSize: 30,
+    lineHeight: 38,
+    fontWeight: 800,
+    letterSpacing: -0.5,
   },
   label: {
     fontSize: 11,
     lineHeight: 16,
-    fontWeight: 600,
-    letterSpacing: 1.4,
+    fontWeight: 800,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   small: {

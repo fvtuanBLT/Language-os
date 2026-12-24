@@ -7,7 +7,7 @@ import { AudioManager } from 'react-native-audio-api';
 import { Mascot } from '@/components/mascot';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Spacing, type ThemeColor } from '@/constants/theme';
+import { Fonts, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { createCapture, playWav, stopPlayback } from '@/lib/audio-io';
 import type { Word } from '@/lib/db';
@@ -21,7 +21,7 @@ type Phase = 'idle' | 'recording' | 'assessing';
 const toMarks = (p: string) => (/\d/.test(p) ? (convert(p, { format: 'numToSymbol' }) as string) : p);
 
 function syllableColor(s: SyllableResult): ThemeColor {
-  if (s.initial && s.final && s.tone) return 'accent';
+  if (s.initial && s.final && s.tone) return 'success';
   if (s.initial && s.final) return 'warn'; // right sounds, wrong tone
   return 'danger';
 }
@@ -132,7 +132,7 @@ export default function Practice() {
     );
   }
 
-  const scoreColor: ThemeColor = !result ? 'text' : result.score >= 75 ? 'accent' : result.score >= 50 ? 'warn' : 'danger';
+  const scoreColor: ThemeColor = !result ? 'text' : result.score >= 75 ? 'success' : result.score >= 50 ? 'warn' : 'danger';
   const recording = phase === 'recording';
 
   return (
@@ -141,8 +141,9 @@ export default function Practice() {
         mood={
           recording ? 'listening' : phase === 'assessing' ? 'connecting' : !result ? 'idle' : result.score >= 75 ? 'happy' : 'encourage'
         }
+        scale={result ? 2 : 3}
       />
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
         <ThemedText style={isZh(w.lang) ? styles.han : styles.term}>{w.term}</ThemedText>
         {!!w.reading && (
           <ThemedText themeColor="accent" style={styles.reading}>
@@ -162,13 +163,13 @@ export default function Practice() {
 
       <View style={styles.tools}>
         <Pressable onPress={() => listen()} style={[styles.listen, { borderColor: theme.border }]}>
-          <ThemedText type="small">▶ Listen</ThemedText>
+          <ThemedText type="smallBold" themeColor="accent">▶ Listen</ThemedText>
         </Pressable>
         {isZh(w.lang) && (
           <Pressable
             onPress={() => router.push({ pathname: './write', params: { word: String(w.id) } } as unknown as Href)}
             style={[styles.listen, { borderColor: theme.border }]}>
-            <ThemedText type="small">✍ Write</ThemedText>
+            <ThemedText type="smallBold" themeColor="accent">✍ Write</ThemedText>
           </Pressable>
         )}
       </View>
@@ -220,9 +221,13 @@ export default function Practice() {
           accessibilityLabel="Hold to speak"
           style={[
             styles.mic,
-            { backgroundColor: recording ? theme.accent : theme.text, opacity: phase === 'assessing' ? 0.5 : 1 },
+            {
+              backgroundColor: recording ? theme.danger : theme.accent,
+              borderBottomColor: recording ? theme.danger : theme.accentDeep,
+              opacity: phase === 'assessing' ? 0.5 : 1,
+            },
           ]}>
-          <View style={[styles.micDot, { backgroundColor: theme.background }]} />
+          <View style={[styles.micDot, { backgroundColor: theme.onAccent }]} />
         </Pressable>
         <ThemedText type="label">
           {recording ? 'Listening… release when done' : phase === 'assessing' ? 'Scoring…' : 'Hold to speak'}
@@ -238,19 +243,19 @@ export default function Practice() {
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
+  card: { alignItems: 'center', gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.card },
   han: { fontFamily: Fonts.serif, fontSize: 64, lineHeight: 80 },
   term: { fontFamily: Fonts.serif, fontSize: 40, lineHeight: 52, textAlign: 'center' },
   reading: { fontSize: 22, lineHeight: 30 },
   example: { alignSelf: 'stretch', borderLeftWidth: 2, paddingLeft: Spacing.three, gap: Spacing.half, marginTop: Spacing.two },
   tools: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.two },
-  listen: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Spacing.four, paddingVertical: Spacing.two },
+  listen: { borderWidth: 2, borderBottomWidth: 4, borderRadius: Radius.pill, paddingHorizontal: Spacing.four, paddingVertical: Spacing.two },
   result: { alignItems: 'center', gap: Spacing.two },
   syllables: { flexDirection: 'row', gap: Spacing.three, flexWrap: 'wrap', justifyContent: 'center' },
   syllable: { alignItems: 'center' },
   syllableTarget: { fontSize: 20, lineHeight: 28 },
   center: { textAlign: 'center' },
   dock: { alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
-  mic: { width: 76, height: 76, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  micDot: { width: 14, height: 14, borderRadius: 999 },
+  mic: { width: 84, height: 84, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5 },
+  micDot: { width: 18, height: 18, borderRadius: 999 },
 });

@@ -88,13 +88,13 @@ export default function Settings() {
     const key = getSetting('geminiKey');
     if (!key) return setKeyNote({ text: 'Paste a key first.', color: 'danger' });
     const err = await checkKey(key);
-    setKeyNote(err ? { text: err, color: 'danger' } : { text: '✓ Key works.', color: 'accent' });
+    setKeyNote(err ? { text: err, color: 'danger' } : { text: '✓ Key works.', color: 'success' });
   }
 
   async function backup() {
     try {
       const n = await exportBackup();
-      setBackupNote({ text: `Backup of ${n} words created. Save it somewhere safe (Drive, email, notes).`, color: 'accent' });
+      setBackupNote({ text: `Backup of ${n} words created. Save it somewhere safe (Drive, email, notes).`, color: 'success' });
     } catch (e) {
       setBackupNote({ text: `Backup failed: ${(e as Error).message}`, color: 'danger' });
     }
@@ -105,7 +105,7 @@ export default function Settings() {
       const n = importBackup(paste);
       setPaste('');
       setRestoring(false);
-      setBackupNote({ text: `Restored. ${n} new words added.`, color: 'accent' });
+      setBackupNote({ text: `Restored. ${n} new words added.`, color: 'success' });
     } catch (e) {
       setBackupNote({ text: (e as Error).message, color: 'danger' });
     }
@@ -177,6 +177,15 @@ export default function Settings() {
         <ThemedText type="label">Advanced</ThemedText>
         <Field k="model" label="Live model" hint="Leave empty for the default. The app switches models when one runs out of quota." />
         <Field k="voice" label="Tutor voice" hint="e.g. Kore, Puck, Aoede, Charon" />
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText type="label">About</ThemedText>
+        <ThemedText>Language OS · made by ftb_vo</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          Luni is ftb_vo&apos;s Language Monster. Built by ftb_vo together with Claude (Anthropic) in Claude Code. Open
+          source, MIT licence.
+        </ThemedText>
       </View>
     </Screen>
   );

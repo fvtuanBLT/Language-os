@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 
+import { useTheme } from '@/hooks/use-theme';
 import { composite, type Mouth, mouthFor, runs } from '@/lib/sprite-core';
 import { LAYERS, type LayerName, PALETTE, SIZE } from '@/lib/sprites';
 import { micLevel, voiceLevel, voicePlaying } from '@/lib/voice-meter';
@@ -62,7 +63,7 @@ function step(a: Anim, mood: Mood, reduce: boolean): Frame {
   return f;
 }
 
-/** Lumi, the pixel tutor. Mouth follows the voice meter; gestures follow the mood. */
+/** Luni, the pixel tutor. Mouth follows the voice meter; gestures follow the mood. */
 export function Mascot({ mood, scale = 2, onPress }: { mood: Mood; scale?: number; onPress?: () => void }) {
   const [frame, setFrame] = useState(REST);
   const moodRef = useRef(mood);
@@ -83,16 +84,30 @@ export function Mascot({ mood, scale = 2, onPress }: { mood: Mood; scale?: numbe
     };
   }, []);
 
+  const theme = useTheme();
   const px = scale;
   const f = frame;
+  const stage = SIZE * px * 1.2;
   const layers = [`tail.${f.tail}`, `ears.${f.ears}`, 'base', `paws.${f.paws}`, `eyes.${f.eyes}`, `mouth.${f.mouth}`] as LayerName[];
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : 'image'}
-      accessibilityLabel="Lumi, your tutor"
-      style={{ alignSelf: 'center' }}>
+      accessibilityLabel="Luni, your tutor"
+      style={{ alignSelf: 'center', width: stage, height: stage, alignItems: 'center', justifyContent: 'center' }}>
+      {/* Soft halo + floor shadow: Luni stands on a little stage. */}
+      <View style={{ position: 'absolute', width: stage, height: stage, borderRadius: stage, backgroundColor: theme.accentSoft }} />
+      <View
+        style={{
+          position: 'absolute',
+          bottom: stage * 0.1,
+          width: SIZE * px * 0.55,
+          height: 4 * px,
+          borderRadius: 999,
+          backgroundColor: theme.backgroundSelected,
+        }}
+      />
       <View style={{ width: SIZE * px, height: SIZE * px, transform: [{ translateY: f.dy * px }] }}>
         {layers.map((n) => (
           <Layer key={n.split('.')[0]} name={n} px={px} />

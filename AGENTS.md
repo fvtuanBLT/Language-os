@@ -70,11 +70,13 @@ The learner picks a **target** language and a **native** language (meanings and 
 | `src/lib/curriculum.ts` | Static Taiwan Mandarin path: 4 levels × 4 units × 8 words (pinyin, EN, VI) + 2 patterns each (tested) |
 | `src/lib/stroke.ts` / `hanzi.ts` | Handwriting stroke matching vs Hanzi Writer medians; stroke data fetched from jsDelivr and cached in SQLite |
 | `src/components/hanzi-canvas.tsx` / `write-screen.tsx` | 田字格 canvas (strokes drawn as rotated Views, no SVG lib) and writing practice (watch / trace / recall) |
-| `src/components/mascot.tsx` | Lumi, the pixel tutor: layered 48×48 sprite drawn as Views (`sprite-core.ts` runs), 12 fps timer, moods (idle / connecting / listening / speaking / happy / encourage / sad) |
+| `src/components/mascot.tsx` | Luni, the pixel tutor: layered 48×48 sprite drawn as Views (`sprite-core.ts` runs), 12 fps timer, moods (idle / connecting / listening / speaking / happy / encourage / sad) |
+| `src/components/summon.tsx` | Capsule intro on Talk (once per launch): pixel pod → wobble → burst → Luni bounces in; `onOpen` plays `sfx.ts` jingle and Luni greets in the `native` language (`greeting()` in `languages.ts`, Gemini TTS) |
+| `src/lib/sfx.ts` | Synthesized 8-bit summon jingle (square waves + noise pop), played via `playSamples()` in `audio-io.ts` |
 | `src/lib/sprites.ts` | Generated sprite layers + palette (purple pastel). Regenerate with `python scripts/lumi_sprites.py preview.png src/lib/sprites.ts`; never hand-edit the grids |
 | `src/lib/sprite-core.ts` | Pure (tested): `composite`, `runs`, RMS `levels`, `mouthFor` (bands + hysteresis) |
 | `src/lib/voice-meter.ts` | Loudness timeline for lip-sync: `schedule()` from `live.ts` / `audio-io.ts` playback, `clear()` on flush, `setMic()` from recorders |
-| `src/app/index.tsx` | Talk tab (Lumi, orb, mode chips, live transcript, auto-save) |
+| `src/app/index.tsx` | Talk tab (Luni, orb, mode chips, live transcript, auto-save) |
 | `src/app/review/*` | Review tab: lessons by day for the current target language, word list, practice (listen / hold-to-speak / score) |
 | `src/app/learn/*` | Learn tab: structured path, only for `zh-TW`; other languages see a note pointing to Talk |
 | `src/app/settings.tsx` | Key, name, target + native language, headphones mode, Live model, voice, backup |
@@ -114,7 +116,7 @@ The EAS account (owner + projectId) is **not** in the repo: `app.config.js` read
 10. **OTA only reaches the app if the native fingerprint matches the installed build** (runtimeVersion policy `fingerprint`). Native deps, the resolved app config and root config files (`.gitignore`, `.easignore`, …) are part of the fingerprint → editing them makes `publish.cmd` publish to a runtime no phone has (it still prints "Published!"). `package.json` scripts are skipped (`fingerprint.config.js`). After such edits run `npx eas-cli@latest fingerprint:compare --build-id <latest preview build id> --environment preview`; if it differs, rebuild the preview APK. Never run `eas update` without `--platform android`: the all-platform run fails on web (expo-sqlite) AND writes an iOS `runtimeVersion` into `app.json`.
 11. Free tier (Sept 2026, AI Studio rate-limit page): Gemini 3.8 Live = unlimited requests/day, 65K tokens/min. Other free models: `gemini-3.8-flash`, `gemini-3.5-flash`, `gemini-2.5-flash`, `gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts`, `gemini-3.1-flash-live-preview`, `gemini-2.5-flash-native-audio-preview-12-2025`. Google retires preview models — check the deprecations page when a model stops answering.
 12. If the phone can't reach `generativelanguage.googleapis.com` (Private DNS / VPN / router blocking), every call hangs until its timeout — it looks like an app bug but isn't.
-13. Lumi's mouth follows an estimated playhead (`Date.now()` timeline of queued chunks), not the native playback position. The frame is computed in the timer, never in render: React Compiler could memoize a render-time read of the meter.
+13. Luni's mouth follows an estimated playhead (`Date.now()` timeline of queued chunks), not the native playback position. The frame is computed in the timer, never in render: React Compiler could memoize a render-time read of the meter.
 
 ## Ideas / next steps
 1. Structured paths for more languages (generalize `curriculum.ts` per language).

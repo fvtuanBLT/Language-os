@@ -33,5 +33,29 @@ export const LANGUAGES: Record<string, Lang> = {
 
 export const langName = (code: string) => LANGUAGES[code]?.name ?? code;
 
+// Luni's hello when it pops out of the capsule, in the learner's own language.
+const HELLO: Record<string, string> = {
+  en: 'Hi, {name}!',
+  'zh-TW': '你好，{name}！',
+  'zh-CN': '你好，{name}！',
+  ja: 'こんにちは、{name}さん！',
+  ko: '안녕하세요, {name}님!',
+  vi: 'Chào {name}!',
+  fr: 'Salut, {name} !',
+  de: 'Hallo, {name}!',
+  es: '¡Hola, {name}!',
+  it: 'Ciao, {name}!',
+  pt: 'Olá, {name}!',
+  ru: 'Привет, {name}!',
+  th: 'สวัสดี {name}!',
+  id: 'Halo, {name}!',
+};
+
+/** "Chào Minh!" — or just the hello when no name is set. */
+export const greeting = (lang: string, name: string) => {
+  const t = HELLO[lang] ?? HELLO.en;
+  return name.trim() ? t.replace('{name}', name.trim()) : t.replace(/[,，、 ]*\{name\}(さん|님)?/, '');
+};
+
 /** Mandarin gets the extras: pinyin scoring, character writing, the structured path. */
 export const isZh = (code: string) => code.startsWith('zh');

@@ -49,7 +49,7 @@ export default function DayLesson() {
               <ThemedText type="small">{w.meaning}</ThemedText>
             </View>
             {w.best_score != null && (
-              <ThemedText type="small" themeColor={w.best_score >= 75 ? 'accent' : 'warn'}>
+              <ThemedText type="small" themeColor={w.best_score >= 75 ? 'success' : 'warn'}>
                 {w.best_score}
               </ThemedText>
             )}

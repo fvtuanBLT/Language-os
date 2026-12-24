@@ -88,7 +88,7 @@ export function WriteScreen() {
     );
   }
 
-  const scoreColor: ThemeColor = !result ? 'text' : result.score >= PASS ? 'accent' : result.score >= 50 ? 'warn' : 'danger';
+  const scoreColor: ThemeColor = !result ? 'text' : result.score >= PASS ? 'success' : result.score >= 50 ? 'warn' : 'danger';
   const chars = hanChars(it.word.term);
 
   return (

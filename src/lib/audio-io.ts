@@ -1,4 +1,5 @@
 import {
+  type AudioBuffer,
   AudioBufferSourceNode,
   AudioContext,
   AudioManager,
@@ -24,12 +25,23 @@ export function stopPlayback() {
 /** Play a base64 WAV clip, cutting off whatever was playing. */
 export async function playWav(b64: string) {
   ctx ??= new AudioContext();
-  stopPlayback();
   const bytes = base64ToBytes(b64);
-  const buf = await decodeAudioData(bytes.buffer as ArrayBuffer);
-  const src = ctx.createBufferSource();
+  play(await decodeAudioData(bytes.buffer as ArrayBuffer));
+}
+
+/** Play raw mono samples (synthesized sound effects). */
+export function playSamples(samples: Float32Array<ArrayBuffer>, rate: number) {
+  ctx ??= new AudioContext();
+  const buf = ctx.createBuffer(1, samples.length, rate);
+  buf.copyToChannel(samples, 0);
+  play(buf);
+}
+
+function play(buf: AudioBuffer) {
+  stopPlayback();
+  const src = ctx!.createBufferSource();
   src.buffer = buf;
-  src.connect(ctx.destination);
+  src.connect(ctx!.destination);
   src.start();
   meter.schedule(buf.getChannelData(0), buf.sampleRate);
   current = src;

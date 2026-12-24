@@ -18,7 +18,12 @@ export function Screen({ label, title, children, scroll = true, back }: Props) {
           <ThemedText type="small" themeColor="textSecondary">‹ Back</ThemedText>
         </Pressable>
       )}
-      {label && <ThemedText type="label">{label}</ThemedText>}
+      <View style={styles.labelRow}>
+        <ThemedText type="label">{label}</ThemedText>
+        <ThemedText type="label" themeColor="accent">
+          by ftb_vo
+        </ThemedText>
+      </View>
       {title && <ThemedText type="display">{title}</ThemedText>}
     </View>
   );
@@ -52,5 +57,6 @@ const styles = StyleSheet.create({
     gap: Spacing.four,
   },
   header: { gap: Spacing.one },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },
   back: { alignSelf: 'flex-start', paddingBottom: Spacing.two },
 });

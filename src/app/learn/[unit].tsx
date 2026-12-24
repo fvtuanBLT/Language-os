@@ -72,10 +72,10 @@ export default function UnitScreen() {
                 <ThemedText type="small">{localMeaning(x, native)}</ThemedText>
               </View>
               <View style={styles.marks}>
-                <ThemedText type="small" themeColor={said ? 'accent' : 'textSecondary'}>
+                <ThemedText type="small" themeColor={said ? 'success' : 'textSecondary'}>
                   {said ? '✓' : '·'} say
                 </ThemedText>
-                <ThemedText type="small" themeColor={wrote ? 'accent' : 'textSecondary'}>
+                <ThemedText type="small" themeColor={wrote ? 'success' : 'textSecondary'}>
                   {wrote ? '✓' : '·'} write
                 </ThemedText>
               </View>

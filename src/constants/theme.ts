@@ -1,30 +1,40 @@
 import { Platform } from 'react-native';
 
-// Warm paper + ink, one jade accent. Restraint is the design.
+// Clean white + Luni's pastel purple. accentDeep is the "3D" bottom edge of buttons; success stays green.
 export const Colors = {
   light: {
-    text: '#1B1A18',
-    background: '#F7F5F0',
-    backgroundElement: '#EEEBE4',
-    backgroundSelected: '#E3DFD6',
-    textSecondary: '#6E6B64',
-    border: '#E2DED5',
-    accent: '#2F6F5E',
-    danger: '#A4453A',
-    warn: '#A86B12',
+    text: '#1E1B2E',
+    background: '#FBFAFF',
+    backgroundElement: '#F1EEFC',
+    backgroundSelected: '#E6E0FA',
+    textSecondary: '#6F6A85',
+    border: '#E6E1F5',
+    accent: '#7C5CE0',
+    accentDeep: '#5B3FBF',
+    accentSoft: '#EDE7FF',
+    onAccent: '#FFFFFF',
+    success: '#2E9E6B',
+    danger: '#D6455D',
+    warn: '#C98A12',
   },
   dark: {
-    text: '#ECE9E3',
-    background: '#10100F',
-    backgroundElement: '#1B1B19',
-    backgroundSelected: '#262623',
-    textSecondary: '#9D9A93',
-    border: '#2A2A27',
-    accent: '#86BFAA',
-    danger: '#E08A7E',
-    warn: '#E2B25E',
+    text: '#EEEBFA',
+    background: '#13111C',
+    backgroundElement: '#1E1B2B',
+    backgroundSelected: '#2A2640',
+    textSecondary: '#A39DBC',
+    border: '#2C2840',
+    accent: '#A891F0',
+    accentDeep: '#7A62D0',
+    accentSoft: '#2A2445',
+    onAccent: '#14111F',
+    success: '#5FD39B',
+    danger: '#F2849A',
+    warn: '#F0C060',
   },
 } as const;
+
+export const Radius = { card: 20, pill: 999 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
