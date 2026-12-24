@@ -18,7 +18,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { unitById } from '@/lib/curriculum';
-import { greeting, isZh, langName } from '@/lib/languages';
+import { greeting, isZh, LANGUAGES, langName } from '@/lib/languages';
 import { playWav } from '@/lib/audio-io';
 import { speak } from '@/lib/gemini';
 import { extractWords, saveSession, saveWordsFromText } from '@/lib/lesson';
@@ -161,11 +161,12 @@ export default function Talk() {
   /** Capsule opened: Luni says hi in the learner's own language once the jingle ends. */
   function greet() {
     const native = getSetting('native');
-    const text = greeting(native, getSetting('name'));
+    const text = greeting(native);
     // ponytail: one TTS call per app launch; cache the clip on disk if quota ever bites.
     const clip = speak(
       text,
-      `Native ${langName(native)} speaker. A cute, cheerful little creature excitedly greeting a friend.`,
+      `${LANGUAGES[native]?.voice ?? `Native ${langName(native)} speaker`}. Warm, friendly and smiling, ` +
+        'greeting a close friend. Speak SLOWLY and clearly, every syllable distinct, with a short pause between the two sentences.',
     ).catch(
       (e) => console.warn('[greet]', e), // no key / offline: the text bubble still says hi
     );
@@ -173,7 +174,7 @@ export default function Talk() {
       const b64 = await clip;
       setHello(text);
       if (b64 && !session.current) void playWav(b64);
-    }, 1500); // after the summon jingle
+    }, 1900); // after the 1.6 s summon jingle has fully ended
   }
 
   async function toggle() {

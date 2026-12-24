@@ -71,7 +71,7 @@ The learner picks a **target** language and a **native** language (meanings and 
 | `src/lib/stroke.ts` / `hanzi.ts` | Handwriting stroke matching vs Hanzi Writer medians; stroke data fetched from jsDelivr and cached in SQLite |
 | `src/components/hanzi-canvas.tsx` / `write-screen.tsx` | 田字格 canvas (strokes drawn as rotated Views, no SVG lib) and writing practice (watch / trace / recall) |
 | `src/components/mascot.tsx` | Luni, the pixel tutor: layered 48×48 sprite drawn as Views (`sprite-core.ts` runs), 12 fps timer, moods (idle / connecting / listening / speaking / happy / encourage / sad) |
-| `src/components/summon.tsx` | Capsule intro on Talk (once per launch): pixel pod → wobble → burst → Luni bounces in; `onOpen` plays `sfx.ts` jingle and Luni greets in the `native` language (`greeting()` in `languages.ts`, Gemini TTS) |
+| `src/components/summon.tsx` | Capsule intro on Talk (once per launch): pixel pod → wobble → burst → Luni bounces in; `onOpen` plays `sfx.ts` jingle and Luni and the author greet the learner in the `native` language (`greeting()` in `languages.ts`, Gemini TTS) |
 | `src/lib/sfx.ts` | Synthesized 8-bit summon jingle (square waves + noise pop), played via `playSamples()` in `audio-io.ts` |
 | `src/lib/sprites.ts` | Generated sprite layers + palette (purple pastel). Regenerate with `python scripts/lumi_sprites.py preview.png src/lib/sprites.ts`; never hand-edit the grids |
 | `src/lib/sprite-core.ts` | Pure (tested): `composite`, `runs`, RMS `levels`, `mouthFor` (bands + hysteresis) |

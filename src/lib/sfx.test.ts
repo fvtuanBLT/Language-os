@@ -11,10 +11,8 @@ test('summon jingle: 1.6 s, audible, never clips past ±1, silent before the fir
   assert.equal(s[8000 * 0.07], 0); // gap between blip 1 (ends 60 ms) and blip 2 (90 ms)
 });
 
-test('greeting: localized, name optional', async () => {
+test('greeting: in the learner language, English fallback', async () => {
   const { greeting } = await import('./languages.ts');
-  assert.equal(greeting('vi', 'Minh'), 'Chào Minh!');
-  assert.equal(greeting('ko', ''), '안녕하세요!');
-  assert.equal(greeting('ja', ''), 'こんにちは！');
-  assert.equal(greeting('xx', ' Ana '), 'Hi, Ana!');
+  assert.equal(greeting('vi'), 'Luni và Ftb_vo xin chào, chúc bạn một ngày vui vẻ.');
+  assert.equal(greeting('xx'), greeting('en'));
 });

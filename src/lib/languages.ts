@@ -33,29 +33,25 @@ export const LANGUAGES: Record<string, Lang> = {
 
 export const langName = (code: string) => LANGUAGES[code]?.name ?? code;
 
-// Luni's hello when it pops out of the capsule, in the learner's own language.
+// Luni's hello when it pops out of the capsule, from Luni and the author, in the learner's own language.
 const HELLO: Record<string, string> = {
-  en: 'Hi, {name}!',
-  'zh-TW': '你好，{name}！',
-  'zh-CN': '你好，{name}！',
-  ja: 'こんにちは、{name}さん！',
-  ko: '안녕하세요, {name}님!',
-  vi: 'Chào {name}!',
-  fr: 'Salut, {name} !',
-  de: 'Hallo, {name}!',
-  es: '¡Hola, {name}!',
-  it: 'Ciao, {name}!',
-  pt: 'Olá, {name}!',
-  ru: 'Привет, {name}!',
-  th: 'สวัสดี {name}!',
-  id: 'Halo, {name}!',
+  en: 'Hello from Luni and Ftb_vo! Have a wonderful day.',
+  'zh-TW': 'Luni 和 Ftb_vo 跟你說哈囉！祝你有美好的一天。',
+  'zh-CN': 'Luni 和 Ftb_vo 向你问好！祝你有美好的一天。',
+  ja: 'Luni と Ftb_vo から、こんにちは！素敵な一日を。',
+  ko: 'Luni와 Ftb_vo가 인사드려요! 즐거운 하루 보내세요.',
+  vi: 'Luni và Ftb_vo xin chào, chúc bạn một ngày vui vẻ.',
+  fr: 'Luni et Ftb_vo vous disent bonjour ! Passez une belle journée.',
+  de: 'Hallo von Luni und Ftb_vo! Hab einen schönen Tag.',
+  es: '¡Luni y Ftb_vo te saludan! Que tengas un día feliz.',
+  it: 'Ciao da Luni e Ftb_vo! Buona giornata.',
+  pt: 'Olá, Luni e Ftb_vo te cumprimentam! Tenha um ótimo dia.',
+  ru: 'Привет от Luni и Ftb_vo! Хорошего тебе дня.',
+  th: 'Luni และ Ftb_vo ขอทักทาย ขอให้มีวันที่สดใสนะ',
+  id: 'Halo dari Luni dan Ftb_vo! Semoga harimu menyenangkan.',
 };
 
-/** "Chào Minh!" — or just the hello when no name is set. */
-export const greeting = (lang: string, name: string) => {
-  const t = HELLO[lang] ?? HELLO.en;
-  return name.trim() ? t.replace('{name}', name.trim()) : t.replace(/[,，、 ]*\{name\}(さん|님)?/, '');
-};
+export const greeting = (lang: string) => HELLO[lang] ?? HELLO.en;
 
 /** Mandarin gets the extras: pinyin scoring, character writing, the structured path. */
 export const isZh = (code: string) => code.startsWith('zh');
