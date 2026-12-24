@@ -8,6 +8,7 @@ import {
 
 import { LiveSession } from '@/lib/live';
 import { base64ToBytes, pcm16WavBase64 } from '@/lib/live-core';
+import * as meter from '@/lib/voice-meter';
 
 let ctx: AudioContext | null = null;
 let current: AudioBufferSourceNode | null = null;
@@ -17,6 +18,7 @@ export function stopPlayback() {
     current?.stop();
   } catch {}
   current = null;
+  meter.clear();
 }
 
 /** Play a base64 WAV clip, cutting off whatever was playing. */
@@ -29,6 +31,7 @@ export async function playWav(b64: string) {
   src.buffer = buf;
   src.connect(ctx.destination);
   src.start();
+  meter.schedule(buf.getChannelData(0), buf.sampleRate);
   current = src;
 }
 
@@ -47,6 +50,7 @@ export function createCapture() {
       const ready = rec.onAudioReady({ sampleRate: 16000, bufferLength: 1600, channelCount: 1 }, ({ buffer }) => {
         rate = buffer.sampleRate;
         chunks.push(buffer.getChannelData(0).slice()); // copy: native buffer may be reused
+        meter.setMic(buffer.getChannelData(0));
       });
       if (ready.status === 'error') throw new Error(`Mic callback: ${ready.message}`);
       const started = await rec.start();

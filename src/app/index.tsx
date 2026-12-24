@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { Mascot, type Mood } from '@/components/mascot';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -22,6 +23,14 @@ import { LiveSession, type Status } from '@/lib/live';
 import { MODES, type Mode, modeHint, modeOf, systemPrompt } from '@/lib/prompts';
 import { getSetting, useSetting } from '@/lib/settings';
 import { displayZh } from '@/lib/zh';
+
+const MOOD: Record<Status, Mood> = {
+  idle: 'idle',
+  connecting: 'connecting',
+  listening: 'listening',
+  speaking: 'speaking',
+  error: 'sad',
+};
 
 const STATUS_TEXT: Record<Status, string> = {
   idle: 'Tap to start talking',
@@ -220,6 +229,8 @@ export default function Talk() {
           )}
         </View>
       )}
+
+      <Mascot mood={MOOD[status]} scale={lines.length ? 2 : 3} onPress={toggle} />
 
       <ScrollView
         ref={scroll}

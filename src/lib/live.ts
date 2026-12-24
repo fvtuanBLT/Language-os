@@ -7,6 +7,7 @@ import {
 } from 'react-native-audio-api';
 
 import { appendFragment, classifyClose, closeLines, floatToPcm16Base64, type Line, utf8Decode } from '@/lib/live-core';
+import * as meter from '@/lib/voice-meter';
 
 const WS_URL =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
@@ -58,6 +59,7 @@ export class LiveSession {
     LiveSession.running = true;
     this.ctx = new AudioContext({ sampleRate: OUT_RATE });
     const ready = this.recorder.onAudioReady({ sampleRate: 16000, bufferLength: 1600, channelCount: 1 }, ({ buffer }) => {
+      meter.setMic(buffer.getChannelData(0));
       const tutorTalking = this.pending > 0 || this.modelTurn;
       if (!this.ws || this.ws.readyState !== WebSocket.OPEN || (tutorTalking && !this.cfg.fullDuplex)) return;
       this.send({
@@ -233,6 +235,7 @@ export class LiveSession {
       this.queue = q;
     }
     this.queue.enqueueBuffer(buf);
+    meter.schedule(buf.getChannelData(0), OUT_RATE);
     if (this.pending++ === 0) this.ev.onStatus('speaking');
   }
 
@@ -240,6 +243,7 @@ export class LiveSession {
     const q = this.queue;
     this.queue = null;
     this.pending = 0;
+    meter.clear();
     try {
       q?.stop();
     } catch {}

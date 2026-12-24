@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AudioManager } from 'react-native-audio-api';
 
+import { Mascot } from '@/components/mascot';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Fonts, Spacing, type ThemeColor } from '@/constants/theme';
@@ -136,6 +137,11 @@ export default function Practice() {
 
   return (
     <Screen back label={`${idx + 1} / ${words.length}`}>
+      <Mascot
+        mood={
+          recording ? 'listening' : phase === 'assessing' ? 'connecting' : !result ? 'idle' : result.score >= 75 ? 'happy' : 'encourage'
+        }
+      />
       <View style={styles.card}>
         <ThemedText style={isZh(w.lang) ? styles.han : styles.term}>{w.term}</ThemedText>
         {!!w.reading && (

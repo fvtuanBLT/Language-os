@@ -8,6 +8,7 @@ No backend, no subscription: everything runs on your phone with your own free [G
 
 ## Features
 
+- **Lumi** — a pixel-art tutor mascot that lip-syncs to the tutor's voice, perks up its ears while you speak and cheers (or encourages) after each pronunciation score. Drawn with plain Views, no extra native modules.
 - **Talk** — continuous voice conversation with Gemini Live, live transcript of both sides.
   - *Bridge* mode: chat in your own language and pick up phrases in the language you're learning.
   - *Immersion* mode: talk only in the target language; the tutor helps when you're stuck.
