@@ -44,6 +44,8 @@ export class LiveSession {
   private models: string[];
   private chain: Promise<void> = Promise.resolve(); // messages are handled strictly in order
   lines: Line[] = [];
+  /** Interpret tab's mute: keep transcribing/translating, skip playing the voice. */
+  muted = false;
 
   constructor(
     private cfg: Config,
@@ -215,7 +217,7 @@ export class LiveSession {
   }
 
   private async play(b64: string) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.muted) return;
     const buf = await decodePCMInBase64(b64, OUT_RATE, 1);
     const ctx = this.ctx;
     if (!ctx || !this.active) return; // session stopped while decoding

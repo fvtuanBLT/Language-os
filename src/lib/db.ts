@@ -1,12 +1,35 @@
 import * as SQLite from 'expo-sqlite';
+import { Platform } from 'react-native';
 
 import { migrate } from '@/lib/schema';
+import { openWebDb } from '@/lib/web-db';
 
 // The app's source of truth — lives on the phone, owned by the user, AI providers are replaceable.
-export const db = SQLite.openDatabaseSync('language-os.db');
+// The slice of expo-sqlite's API the app uses; on web it's served by sql.js (web-db.ts).
+export type Db = {
+  execSync(sql: string): void;
+  runSync(sql: string, ...params: any[]): { changes: number; lastInsertRowId: number };
+  getFirstSync<T>(sql: string, ...params: any[]): T | null;
+  getAllSync<T>(sql: string, ...params: any[]): T[];
+  withTransactionSync(fn: () => void): void;
+};
 
-db.execSync('PRAGMA journal_mode = WAL;');
-migrate({ exec: (s) => db.execSync(s), get: (s) => db.getFirstSync(s) });
+const setup = (d: Db) => {
+  d.execSync('PRAGMA journal_mode = WAL;');
+  migrate({ exec: (s) => d.execSync(s), get: (s) => d.getFirstSync(s) });
+};
+
+// Native and server rendering open synchronously at import. A browser loads sql.js + the saved file first,
+// so _layout waits for dbReady and nothing may touch db at import time.
+const browser = Platform.OS === 'web' && typeof window !== 'undefined';
+export let db: Db = browser ? (null as never) : SQLite.openDatabaseSync('language-os.db');
+if (!browser) setup(db);
+export const dbReady: Promise<void> = browser
+  ? openWebDb().then((d) => {
+      setup(d);
+      db = d;
+    })
+  : Promise.resolve();
 
 export type Word = {
   id: number;

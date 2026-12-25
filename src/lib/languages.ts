@@ -55,3 +55,29 @@ export const greeting = (lang: string) => HELLO[lang] ?? HELLO.en;
 
 /** Mandarin gets the extras: pinyin scoring, character writing, the structured path. */
 export const isZh = (code: string) => code.startsWith('zh');
+
+// Which of two languages a transcript line is in, from its script. Latin-vs-Latin pairs fall back to Vietnamese
+// diacritics; anything else undecidable returns null. ponytail: script heuristic, ask Gemini to tag lines if
+// two same-script languages (e.g. French ⇄ Spanish) start landing in the wrong column.
+const SCRIPT: Record<string, RegExp> = {
+  'zh-TW': /\p{Script=Han}/u,
+  'zh-CN': /\p{Script=Han}/u,
+  ja: /[\p{Script=Hiragana}\p{Script=Katakana}]/u,
+  ko: /\p{Script=Hangul}/u,
+  ru: /\p{Script=Cyrillic}/u,
+  th: /\p{Script=Thai}/u,
+  vi: /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/iu,
+};
+
+export function detectLang(text: string, a: string, b: string): string | null {
+  const hit = (l: string) => SCRIPT[l]?.test(text) ?? false;
+  // Japanese text also contains Han: kana decides first.
+  for (const l of [a, b].sort((x) => (x === 'ja' ? -1 : 1))) if (hit(l)) return l;
+  const latin = /\p{Script=Latin}/u.test(text);
+  if (!latin) return null;
+  const aLatin = !SCRIPT[a] || a === 'vi';
+  const bLatin = !SCRIPT[b] || b === 'vi';
+  if (aLatin && !bLatin) return a;
+  if (bLatin && !aLatin) return b;
+  return null; // two Latin languages and no Vietnamese marks to tell them apart
+}

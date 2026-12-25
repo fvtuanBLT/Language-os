@@ -12,17 +12,21 @@ No backend, no subscription: everything runs on your phone with your own free [G
 - **Talk** — continuous voice conversation with Gemini Live, live transcript of both sides.
   - *Bridge* mode: chat in your own language and pick up phrases in the language you're learning.
   - *Immersion* mode: talk only in the target language; the tutor helps when you're stuck.
+- **Interpret** — a two-way live interpreter for talking with someone else: each of you speaks your own language, Luni detects which one, shows it and says the translation for the other person, side by side in two columns. New words in the language you are learning still go to Review.
 - **Auto-saved vocabulary** — words from the conversation are extracted (term, reading, meaning in your language, example sentence) into today's lesson. Tap **+ Save** on any tutor line to keep every word in it.
 - **Review** — listen to a native reference voice, hold to speak, get a pronunciation score and one concrete tip. Scores drive an [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) review schedule.
 - **14 languages** out of the box: English, Mandarin (Taiwan / Mainland), Japanese, Korean, Vietnamese, French, German, Spanish, Italian, Portuguese, Russian, Thai, Indonesian. Adding one is a single entry in [`src/lib/languages.ts`](src/lib/languages.ts).
 - **Mandarin extras** — on-device pinyin scoring per syllable (initial / final / tone), stroke-order handwriting practice, and a 16-unit Taiwan Mandarin path (daily life → university → tech workplace).
 - **Backup / restore** through the Android share sheet.
+- **iPhone / iPad** as a home-screen web app (no Apple developer account, never expires): open the site in Safari → Share → *Add to Home Screen*. Same features; data stays in that device's browser.
 
 ## Getting started
 
 See **[SETUP.md](SETUP.md)** (English) or **[HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md)** (Tiếng Việt).
 
-Short version: `npm install` → put your Expo account in `eas.local.json` → `npx eas-cli@latest build -p android --profile preview` → install the APK → paste your Gemini key in Settings.
+iPhone / iPad: `publish-web.cmd` builds the web version and deploys it to EAS Hosting (free); open the printed URL in Safari and add it to the Home Screen.
+
+Short version (Android): `npm install` → put your Expo account in `eas.local.json` → `npx eas-cli@latest build -p android --profile preview` → install the APK → paste your Gemini key in Settings.
 
 ## Tech
 

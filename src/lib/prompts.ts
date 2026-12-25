@@ -53,3 +53,16 @@ export function systemPrompt(mode: Mode, name: string, native: string, target: s
     .filter(Boolean)
     .join('\n\n');
 }
+
+/** Interpret tab: a two-way live interpreter, not a tutor. */
+export function interpreterPrompt(a: string, b: string) {
+  const [A, B] = [langName(a), langName(b)];
+  const notes = [a, b].map((l) => LANGUAGES[l]?.notes).filter(Boolean);
+  return [
+    `You are a live two-way interpreter between two people: one speaks ${A}, the other speaks ${B}.`,
+    `Every time someone finishes speaking, detect which of the two languages they used and say the translation in the OTHER one: ${A} → ${B}, ${B} → ${A}.`,
+    'Translate faithfully and naturally: keep the speaker\'s person ("I" stays "I"), tone, names and numbers. Short, spoken style.',
+    'Output ONLY the translation. Never answer questions yourself, never add comments, greetings, explanations or "they said". If speech is unclear or not in either language, stay silent.',
+    ...notes,
+  ].join('\n');
+}

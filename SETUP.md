@@ -80,6 +80,20 @@ npx eas-cli@latest update --channel preview --platform android --environment pre
 
 Native changes (new native packages, `app.json`, `package.json` scripts) change the app's runtime fingerprint; then you need a new APK (step 3) instead.
 
+## iPhone / iPad (web app, free, never expires)
+
+No Apple developer account and no Mac needed. Works from iOS 15 (iPhone 8 included).
+
+**Whoever set things up (computer, step 2 done):** run `publish-web.cmd`. It builds the web version, deploys it to EAS Hosting (free) and prints a `https://….expo.app` URL.
+
+**On the iPhone / iPad:**
+1. Open that URL in **Safari** (not Chrome).
+2. Tap **Share** → **Add to Home Screen** → **Add**.
+3. Open **Language OS** from the Home Screen, not from Safari. Paste a Gemini key in **Settings** and pick languages.
+4. Allow the microphone the first time you talk.
+
+Data lives in the home-screen app on each device. iPhone and iPad don't sync; use **Back up / Restore** to move words between them. Clearing Safari's data for the site deletes them. After a new `publish-web.cmd`, close and reopen the app to get the new version.
+
 ## Troubleshooting
 
 | Symptom | Fix |

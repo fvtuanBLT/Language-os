@@ -84,6 +84,23 @@ Trên Windows có thể chạy luôn `publish.cmd`. Sau đó tắt hẳn app r�
 
 Nếu thay đổi phần native (thêm thư viện native, sửa `app.json` hoặc các script trong `package.json`), bạn phải build lại APK theo bước 3.
 
+## iPhone / iPad (bản web, miễn phí, không hết hạn)
+
+Không cần tài khoản Apple Developer, không cần Mac. Chạy được từ iOS 15 (cả iPhone 8).
+
+**Người cài đặt (máy tính, đã làm xong bước 2):** chạy `publish-web.cmd`. Lệnh sẽ build bản web, đưa lên EAS Hosting (miễn phí) rồi in ra một đường link `https://….expo.app`.
+
+**Người dùng iPhone / iPad:**
+1. Mở link đó bằng **Safari**. Phải là Safari, không dùng Chrome.
+2. Bấm nút **Chia sẻ** (ô vuông có mũi tên) → **Thêm vào MH chính** → **Thêm**.
+3. Mở **Language OS** từ màn hình chính, không mở từ Safari. Vào **Settings**, dán Gemini key, chọn ngôn ngữ.
+4. Lần đầu bấm nói, cho phép dùng micro.
+
+Lưu ý:
+- Dữ liệu nằm trong app trên màn hình chính của từng máy. iPhone và iPad không tự đồng bộ với nhau; dùng **Back up / Restore** để chuyển.
+- Đừng xoá dữ liệu Safari của trang này, vì sẽ mất từ vựng đã lưu.
+- Mỗi lần chạy `publish-web.cmd`, người dùng chỉ cần đóng app rồi mở lại là có bản mới.
+
 ## Gặp lỗi?
 
 | Hiện tượng | Cách xử lý |

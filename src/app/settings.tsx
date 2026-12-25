@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
+import { LanguagePicker } from '@/components/language-picker';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { exportBackup, importBackup } from '@/lib/backup';
 import { checkKey } from '@/lib/gemini';
-import { LANGUAGES } from '@/lib/languages';
 import { getSetting, type SettingKey, useSetting } from '@/lib/settings';
 
 function Field({ k, label, hint, secret }: { k: SettingKey; label: string; hint?: string; secret?: boolean }) {
@@ -34,32 +34,6 @@ function Field({ k, label, hint, secret }: { k: SettingKey; label: string; hint?
   );
 }
 
-function LanguagePicker({ k, label }: { k: SettingKey; label: string }) {
-  const theme = useTheme();
-  const [v, setV] = useSetting(k);
-  return (
-    <View style={styles.field}>
-      <ThemedText type="label">{label}</ThemedText>
-      <View style={styles.chips}>
-        {Object.entries(LANGUAGES).map(([code, l]) => {
-          const on = code === v;
-          return (
-            <Pressable
-              key={code}
-              onPress={() => setV(code)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              style={[styles.chip, { borderColor: on ? theme.text : theme.border }]}>
-              <ThemedText type="small" themeColor={on ? 'text' : 'textSecondary'}>
-                {l.name}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
 
 function Button({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   const theme = useTheme();
@@ -113,7 +87,7 @@ export default function Settings() {
 
   return (
     <Screen label="Settings" title="Settings">
-      <Field k="geminiKey" label="Gemini API key" secret hint="Free at aistudio.google.com/apikey · stored encrypted on this phone" />
+      <Field k="geminiKey" label="Gemini API key" secret hint={`Free at aistudio.google.com/apikey · ${Platform.OS === 'web' ? 'stored only in this browser on this device' : 'stored encrypted on this phone'}`} />
       <View style={styles.inline}>
         <Button label="Check key" onPress={testKey} />
         <ThemedText type="small" themeColor="accent" onPress={() => Linking.openURL('https://aistudio.google.com/apikey')}>
@@ -194,8 +168,6 @@ export default function Settings() {
 const styles = StyleSheet.create({
   field: { gap: Spacing.one },
   input: { fontSize: 16, paddingVertical: Spacing.two, borderBottomWidth: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingTop: Spacing.one },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   inline: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, flexWrap: 'wrap' },
   button: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingBottom: Spacing.three, borderBottomWidth: 1 },
